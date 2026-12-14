@@ -1,7 +1,7 @@
 {
   "name": "MyLife Hub",
   "short_name": "MyLife Hub",
-  "description": "Trợ lý cá nhân: việc cần làm, lịch, mua sắm và thu chi trong một app.",
+  "description": "Trợ lý cá nhân: việc cần làm, lịch, mua sắm, thu chi và sổ calo, huyết áp trong một app.",
   "lang": "vi",
   "start_url": "./",
   "scope": "./",
@@ -10,13 +10,74 @@
   "background_color": "#0F0F11",
   "theme_color": "#0F0F11",
   "icons": [
-    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ],
   "shortcuts": [
-    { "name": "Ghi khoản chi", "url": "./?add=expense", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Thêm việc", "url": "./?add=task", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
-    { "name": "Mua sắm", "url": "./?add=shop", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+    {
+      "name": "Ghi khoản chi",
+      "url": "./?add=expense",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Thêm việc",
+      "url": "./?add=task",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Mua sắm",
+      "url": "./?add=shop",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Ghi món ăn",
+      "url": "./?add=food",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Ghi huyết áp",
+      "short_name": "Huyết áp",
+      "url": "./?add=bp",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }

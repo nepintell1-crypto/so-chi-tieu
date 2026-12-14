@@ -1,0 +1,23 @@
+/* MyLife Hub: tab Huyết áp */
+.tabs-in.t7 { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.tabs-in.t7 .tab { font-size: 10.5px; padding: 0 1px; white-space: nowrap; letter-spacing: -.1px; }
+.tabs-in.t7 .tab svg { width: 22px; height: 22px; }
+.tabs-in.t7 .tab.add { width: 48px; height: 48px; }
+@media (max-width: 340px) { .tabs-in.t7 .tab { font-size: 9.5px; } .tabs-in.t7 .tab.add { width: 44px; height: 44px; } }
+.b-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.b-row3 input { font-size: 20px; font-weight: 700; text-align: center; }
+.b-unit { font-size: 15px; font-weight: 500; color: var(--muted); }
+.b-tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; font-weight: 600; }
+.b-in { background: rgba(95, 211, 160, .15); color: var(--in); }
+.b-warn { background: var(--warn-bg); color: var(--warn-fg); }
+.b-out { background: rgba(244, 139, 123, .16); color: var(--out); }
+.b-alarm { background: rgba(244, 139, 123, .16); color: var(--out); font-weight: 600; }
+.b-avg { background: var(--surface-2); border-radius: 12px; padding: 12px; }
+.b-avgv { font-size: 22px; font-weight: 700; color: var(--fg); margin: 2px 0; }
+.b-sm { font-size: 12px; color: var(--muted); }
+.b-legend { font-size: 12px; color: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 6px; }
+.b-dot { display: inline-block; width: 10px; height: 10px; border-radius: 5px; margin-right: -4px; }
+.b-dsys { background: var(--accent); }
+.b-ddia { background: var(--cat-B); }
+.b-dash { display: inline-block; width: 18px; border-top: 2px dashed var(--out); margin-right: -4px; }
+.c-chart.b-small { height: 170px; }

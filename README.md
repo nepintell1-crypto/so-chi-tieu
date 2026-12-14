@@ -31,3 +31,18 @@ Dữ liệu chỉ lưu trong trình duyệt trên máy đang dùng (IndexedDB), 
 | `manifest.webmanifest`, `icons/` | Thông tin để cài lên màn hình chính |
 | `sw.js` | Lưu sẵn file để chạy offline. Sửa app thì tăng `VERSION` trong file này |
 | `vendor/xlsx.full.min.js` | Thư viện SheetJS 0.18.5 (Apache-2.0) để tạo file Excel |
+
+## Tab Calo (sổ calo giảm cân)
+
+- Tab **Calo** ở thanh dưới: ghi món ăn theo bữa, tìm món, chọn khẩu phần, trừ calo vận động, theo dõi cân nặng và BMI, đặt hồ sơ (chiều cao, cân nặng, mục tiêu).
+- Màn **Hôm nay** có thẻ "Calo hôm nay" cho biết còn bao nhiêu kcal.
+- Nút **+** có thêm loại **Món ăn**.
+- Dữ liệu calo lưu trong trình duyệt (khóa `so-calo-giam-can-v1`) và đi kèm bản **Sao lưu** của app.
+- Ước lượng calo từ ảnh hoặc mô tả chỉ chạy khi mở app trong Claude.
+
+## Tab Huyết áp
+
+- Tab **Huyết áp** ở thanh dưới: ghi tâm thu, tâm trương, nhịp tim, ngày giờ đo và ghi chú; đo nhiều lần trong ngày được.
+- Xem lần đo gần nhất kèm mức (theo khuyến cáo của Hội Tim mạch Việt Nam), trung bình 7 và 30 ngày, biểu đồ 7 ngày, 30 ngày, 3 tháng, và danh sách các lần đo.
+- Màn **Hôm nay** có thẻ "Huyết áp hôm nay" với nút Ghi huyết áp.
+- Dữ liệu lưu trong trình duyệt (khóa `mylife-huyet-ap-v1`) và đi kèm bản **Sao lưu** của app.

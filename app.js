@@ -314,6 +314,8 @@
     focus: svg('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>', 18),
     pin: svg('<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>', 12),
     lock: svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', 18),
+    heart: svg('<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/><path d="M4 12h3l1.5-2.5 2 4.5 1.5-2h2"/>'),
+    calo: svg('<path d="M12 3c.5 3 5 5.5 5 10.5a5 5 0 0 1-10 0c0-2.6 1.4-3.9 2.2-6.2.9 1.1 1.6 2.3 1.8 3.7 1.2-2.4 1.6-5.2 1-8z"/>'),
     back: svg('<path d="M21 6H9l-6 6 6 6h12z"/><path d="M17 10l-4 4M13 10l4 4"/>', 24)
   };
 
@@ -482,6 +484,7 @@
           (due.length > 8 ? '<p class="lead">Còn ' + (due.length - 8) + ' việc nữa trong tab Việc.</p>' : '')
           : emptyBox('Hôm nay không có việc nào đến hạn.', '<button class="btn ghost" data-action="task-new">Thêm việc</button>')) +
       '</section>' +
+      caloCard() + bpCard() +
       '<section class="card"><h2>Tập trung' + (fMin ? '<span class="num muted">Hôm nay ' + minText(fMin) + '</span>' : '') + '</h2>' +
         (fr ? '<div class="rem"><span>' + (fr.phase === 'work' ? 'Đang làm' : 'Đang nghỉ') + (fr.pausedLeft != null ? ' (tạm dừng)' : '') + ' · còn <b class="num" data-focus-left>' + clock(focusLeft(fr)) + '</b></span>' +
             '<span class="rem-btns"><button class="mini-btn gold" data-action="go" data-view="focus">Mở</button></span></div>'
@@ -491,6 +494,26 @@
       '<section class="card"><h2>Thu chi hôm nay' + (todays.length ? '<span class="num muted">' + todays.length + ' khoản</span>' : '') + '</h2>' +
         (todays.length ? todays.map(function (t) { return txRow(t, false); }).join('') : emptyBox('Chưa ghi khoản nào hôm nay. Bấm nút + để ghi nhanh.')) +
       '</section>';
+  }
+
+  // Thẻ calo trên tab Hôm nay (số liệu lấy từ tab Calo)
+  function caloCard() {
+    var C = window.MyLifeCalo; if (!C) return '';
+    var c = C.summary();
+    return '<section class="card"><h2>Calo hôm nay<button class="link-btn" data-action="go" data-view="calo">Mở sổ calo</button></h2>' +
+      '<div class="rem"><span>' + (c.left >= 0 ? 'Còn <b class="num">' + C.fmt(c.left) + '</b> kcal' : 'Vượt <b class="num" style="color:var(--out)">' + C.fmt(-c.left) + '</b> kcal') +
+        ' · đã ăn <span class="num">' + C.fmt(c.eaten) + ' / ' + C.fmt(c.target) + '</span></span>' +
+        '<span class="rem-btns"><button class="mini-btn gold" data-action="add-food">Ghi món</button></span></div></section>';
+  }
+
+  // Thẻ huyết áp trên tab Hôm nay (số liệu lấy từ tab Huyết áp)
+  function bpCard() {
+    var B = window.MyLifeBP; if (!B) return '';
+    var b = B.summary();
+    return '<section class="card"><h2>Huyết áp hôm nay<button class="link-btn" data-action="go" data-view="bp">Mở sổ huyết áp</button></h2>' +
+      '<div class="rem"><span>' + (b.today ? 'Lần gần nhất <b class="num">' + b.text + '</b>' + (b.pulse ? ' · nhịp <span class="num">' + b.pulse + '</span>' : '') +
+        ' · <span class="b-tag b-' + b.tone + '">' + b.level + '</span>' : 'Hôm nay chưa đo') + '</span>' +
+        '<span class="rem-btns"><button class="mini-btn gold" data-action="add-bp">Ghi huyết áp</button></span></div></section>';
   }
 
   // ---------- Tab Lịch ----------
@@ -630,7 +653,7 @@
 
   // ---------- Form Việc ----------
   function kindSeg(cur) {
-    return '<div class="seg seg4" role="group" aria-label="Loại cần thêm">' + [['expense', 'Thu chi'], ['task', 'Việc'], ['event', 'Lịch hẹn'], ['shop', 'Mua sắm']].map(function (k) {
+    return '<div class="seg seg5" role="group" aria-label="Loại cần thêm">' + [['expense', 'Thu chi'], ['task', 'Việc'], ['event', 'Lịch hẹn'], ['shop', 'Mua sắm'], ['food', 'Món ăn']].map(function (k) {
       return '<button type="button" data-action="add-kind" data-k="' + k[0] + '" aria-pressed="' + (cur === k[0]) + '">' + k[1] + '</button>';
     }).join('') + '</div>';
   }
@@ -1303,7 +1326,9 @@
   var main = document.getElementById('app'), tabBar = document.getElementById('tabs'), toastEl = document.getElementById('toast');
   var toastTimer = null;
   var VIEWS = { today: viewToday, calendar: viewCalendar, tasks: viewTasks, money: viewMoney, form: viewForm, task: viewTaskForm, shopitem: viewShopItem,
-    event: viewEventForm, bill: viewBillForm, focus: viewFocus, settings: viewSettings };
+    event: viewEventForm, bill: viewBillForm, focus: viewFocus, settings: viewSettings, calo: viewCalo, bp: viewBP };
+  function viewBP() { return window.MyLifeBP ? window.MyLifeBP.html() : '<p class="lead center">Không tải được phần Huyết áp. Mở lại app thử.</p>'; }
+  function viewCalo() { return window.MyLifeCalo ? window.MyLifeCalo.html() : '<p class="lead center">Không tải được phần Calo. Mở lại app thử.</p>'; }
   var FORMS = { form: 1, task: 1, shopitem: 1, event: 1, bill: 1 };
 
   function tabs() {
@@ -1314,9 +1339,9 @@
     }
     return (r && ui.view !== 'focus' ? '<button class="focus-pill" data-action="go" data-view="focus">' + I.focus +
         '<span>' + (r.phase === 'work' ? 'Đang tập trung' : 'Đang nghỉ') + ' · <b class="num" data-focus-left>' + clock(focusLeft(r)) + '</b></span></button>' : '') +
-      '<div class="tabs-in">' + t('today', 'Hôm nay', I.today) + t('calendar', 'Lịch', I.cal) +
+      '<div class="tabs-in t7">' + t('today', 'Hôm nay', I.today) + t('calendar', 'Lịch', I.cal) +
       '<button class="tab add" data-action="add" aria-label="Ghi nhanh: khoản thu chi, việc, món cần mua">' + I.plus + '</button>' +
-      t('tasks', 'Việc', I.tasks) + t('money', 'Tiền', I.wallet) + '</div>';
+      t('tasks', 'Việc', I.tasks) + t('money', 'Tiền', I.wallet) + t('calo', 'Calo', I.calo) + t('bp', 'Huyết áp', I.heart) + '</div>';
   }
 
   var thumbUrls = {};
@@ -1334,6 +1359,8 @@
 
   function render(focusId) {
     if (ui.locked) {
+      if (window.MyLifeCalo) window.MyLifeCalo.hide();
+      if (window.MyLifeBP) window.MyLifeBP.hide();
       main.innerHTML = viewLock(); tabBar.hidden = true; overlay.innerHTML = ''; document.body.classList.remove('modal-open');
       return;
     }
@@ -1341,6 +1368,8 @@
     tabBar.innerHTML = tabs();
     tabBar.hidden = !!FORMS[ui.view];
     hydrateThumbs();
+    if (window.MyLifeCalo) { if (ui.view === 'calo') window.MyLifeCalo.mount(document.getElementById('calo-root')); else window.MyLifeCalo.hide(); }
+    if (window.MyLifeBP) { if (ui.view === 'bp') window.MyLifeBP.mount(document.getElementById('bp-root')); else window.MyLifeBP.hide(); }
     renderOverlay();
     updateBadge();
     if (focusId) {
@@ -1361,6 +1390,7 @@
     if (view === 'focus' && ui.view !== 'focus') ui.focusBack = FORMS[ui.view] ? ui.back : ui.view === 'settings' ? 'today' : ui.view;
     if (view === 'settings' && ui.view !== 'settings') { ui.dataMsg = ''; ui.restore = null; ui.setMsg = ''; loadStorageInfo(); }
     if (view === 'money' && ui.view === 'money' && ui.moneyTab !== 'overview') ui.moneyTab = 'overview';
+    if (view === 'calo' && ui.view === 'calo' && window.MyLifeCalo) window.MyLifeCalo.openToday();
     ui.view = view; ui.confirmDelete = false; ui.errors = {};
     render(); window.scrollTo(0, 0);
   }
@@ -2120,6 +2150,8 @@
     else if (q === 'task') openTask(null);
     else if (q === 'event') openEvent(null);
     else if (q === 'shop') { ui.taskFilter = 'shop'; go('tasks'); }
+    else if (q === 'food' && window.MyLifeCalo) { window.MyLifeCalo.openAdd(); go('calo'); }
+    else if (q === 'bp' && window.MyLifeBP) { window.MyLifeBP.openAdd(); go('bp'); }
     focusTick(); checkAlerts();
   }
   function pinPress(k) {
@@ -2188,6 +2220,8 @@
     var blank = { expenses: [], budgets: {}, categories: [], tasks: [], shopping: [], groups: [], attachments: [], events: [], bills: [], focus: [], settings: {}, prices: {} };
     Store.replaceAll(blank, {}).then(function (s) {
       try { localStorage.removeItem('sochitieu.v1'); } catch (e) {}
+      if (window.MyLifeCalo) window.MyLifeCalo.wipe();
+      if (window.MyLifeBP) window.MyLifeBP.wipe();
       S = s; refreshCats();
       ui.month = latestMonth(); ui.year = ui.month.slice(0, 4);
       ui.locked = false; ui.pinForgot = 0; ui.pinEntry = ''; ui.pendingAdd = '';
@@ -2208,6 +2242,8 @@
     var name = 'MyLifeHub_saoluu_' + todayISO() + (withFiles ? '_kemtep' : '') + (pass ? '_matkhau' : '') + '.json';
     var data = { expenses: S.expenses, budgets: S.budgets, categories: S.categories, tasks: S.tasks, shopping: S.shopping, groups: S.groups, attachments: S.attachments,
       events: S.events, bills: S.bills, focus: S.focus, settings: Object.assign({}, S.settings, { focusRun: null, notified: {} }), prices: S.prices };
+    if (window.MyLifeCalo) data.calo = window.MyLifeCalo.exportData(); // dữ liệu tab Calo
+    if (window.MyLifeBP) data.bp = window.MyLifeBP.exportData(); // dữ liệu tab Huyết áp
     PIN_KEYS.forEach(function (k) { delete data.settings[k]; }); // mã PIN là của máy này, không đi theo file
     ui.dataMsg = withFiles ? 'Đang gom tệp đính kèm…' : pass ? 'Đang mã hoá…' : ''; render();
     var files = {};
@@ -2292,6 +2328,8 @@
   function doRestore() {
     var r = ui.restore, next;
     ui.restore = null;
+    ui.restoreCalo = null;
+    ui.restoreBP = null;
     if (r.kind === 'v1') {
       next = Object.assign({}, S, { expenses: r.data.expenses, budgets: r.data.budgets });
       finishRestore(next, null, true);
@@ -2300,6 +2338,8 @@
     var d = r.data;
     next = { expenses: d.expenses, budgets: d.budgets || {}, categories: d.categories, tasks: d.tasks, shopping: d.shopping, groups: d.groups, attachments: d.attachments,
       events: d.events, bills: d.bills, focus: d.focus, settings: Object.assign({}, d.settings || {}, pinFields(S.settings)), prices: d.prices || {} };
+    ui.restoreCalo = d.calo && typeof d.calo === 'object' ? d.calo : null; // file cũ không có calo thì giữ nguyên calo trên máy
+    ui.restoreBP = d.bp && typeof d.bp === 'object' ? d.bp : null; // tương tự với huyết áp
     if (!r.files) { finishRestore(next, null, true); return; }
     var files = {};
     Promise.all(Object.keys(r.files).map(function (k) {
@@ -2312,6 +2352,10 @@
       return Store.replaceAll(next, files || old || null);
     }).then(function (s) {
       S = s; refreshCats();
+      if (ui.restoreCalo && window.MyLifeCalo) window.MyLifeCalo.importData(ui.restoreCalo);
+      ui.restoreCalo = null;
+      if (ui.restoreBP && window.MyLifeBP) window.MyLifeBP.importData(ui.restoreBP);
+      ui.restoreBP = null;
       ui.month = latestMonth(); ui.year = ui.month.slice(0, 4);
       ui.dataMsg = 'Đã khôi phục ' + S.expenses.length + ' khoản thu chi, ' + S.tasks.length + ' việc, ' + S.events.length + ' lịch hẹn, ' + S.bills.length + ' hoá đơn.';
       render();
@@ -2387,6 +2431,8 @@
         if (FORMS[ui.view]) break;
         openExpense(null, date ? { date: date } : null); break;
       }
+      case 'add-bp': if (window.MyLifeBP) window.MyLifeBP.openAdd(); go('bp'); window.scrollTo(0, 0); setTimeout(function () { var el = document.getElementById('b-sys'); if (el) el.focus(); }, 50); break;
+      case 'add-food': if (window.MyLifeCalo) window.MyLifeCalo.openAdd(); go('calo'); break;
       case 'add-kind': {
         var k = b.getAttribute('data-k'), cur = ui.view === 'task' ? 'task' : ui.view === 'event' ? 'event' : 'expense';
         if (k === cur) break;
@@ -2398,6 +2444,7 @@
         if (k === 'task') openTask(null);
         else if (k === 'event') openEvent(null);
         else if (k === 'expense') openExpense(null);
+        else if (k === 'food') { if (window.MyLifeCalo) window.MyLifeCalo.openAdd(); go('calo'); }
         else { ui.taskFilter = 'shop'; go('tasks'); var inp = document.getElementById('shop-new'); if (inp) inp.focus(); }
         ui.back = keepBack;
         break;
@@ -2794,6 +2841,8 @@
     else if (q && q[1] === 'task') openTask(null);
     else if (q && q[1] === 'event') openEvent(null);
     else if (q && q[1] === 'shop') { ui.taskFilter = 'shop'; go('tasks'); }
+    else if (q && q[1] === 'food' && window.MyLifeCalo) { window.MyLifeCalo.openAdd(); go('calo'); }
+    else if (q && q[1] === 'bp' && window.MyLifeBP) { window.MyLifeBP.openAdd(); go('bp'); }
     if (Store.migrated) showToast('Đã chuyển ' + S.expenses.length + ' khoản thu chi sang MyLife Hub, không mất khoản nào.');
     pruneNotified(); focusTick(); checkAlerts();
   });
